@@ -1,0 +1,49 @@
+PASS S-01   app/index.html 存在且以 <script type=module src=src/main.js> 载入入口
+PASS S-02   app/src/physics.js 导出 simulate / analyticAt / generateScenarios
+FAIL S-03   核心模块齐全（render/chart/csv/main/prng/config）  <- missing=['src/prng.js']
+PASS S-04   styles.css / serve.mjs / run.sh / stop.sh 存在
+PASS S-05   app/ 下无外网资源引用（离线可跑）
+PASS S-06   checks/fixtures/scenarios.json 未被改动（sha256 与内嵌常量一致）
+PASS S-07   零第三方依赖（无 node_modules，package.json 无 dependencies）
+PASS S-08   静态服务器 MIME：.js → javascript，.css → css
+FAIL S-09   源码不含 Math.random（确定性契约）  <- found=['physics.js']
+PASS S-10   题包四件套齐全（brief / assets / task/rubric.md / reference/RUNBOOK.md）
+PASS V-01   页面就绪（data-ready=1）且 canvas 960×600
+PASS V-02   canvas 非空白（量化色数≥6，非背景像素占比≥1%）
+PASS V-03   斜面（#334155）与滑块（#f59e0b）已绘制
+FAIL V-04   重力 G 箭头 #475569 像素 ≥ 350  <- G=277
+FAIL V-05   法向力 N 箭头 #2563eb 像素 ≥ 250  <- N=0
+FAIL V-06   摩擦力 f 箭头 #dc2626 像素 ≥ 120  <- f=0
+FAIL V-07   重力沿斜面分量箭头 #7c3aed 像素 ≥ 180  <- gcomp=0
+FAIL V-08   速度 v 箭头 #059669 像素 ≥ 120  <- v=0
+PASS V-09   运动轨迹 #94a3b8 像素 ≥ 120
+FAIL V-10   SVG 图表：series-v 与 series-x 各 ≥300 点，含轴标签（t / s 与 v / x）  <- pts_v=0 pts_x=0 labels= 
+PASS V-11   图例 6 项齐全（G / N / f / gcomp / v / trail）
+PASS F-01   无参数默认加载：θ=30、t=0、mode=single，且默认参数下 tan30=0.577 ≤ μs=0.60 为静止
+FAIL F-02   URL 深链初始化：?theta=35&mus=0.5&muk=0.35&v0=0&m=2&seed=7&t=2 → 读数 t=2.000、滑块同步  <- state_t=0 ctrl={'th': '30', 'v0': '0', 'seed': '20261228'}
+PASS F-03   控件契约：5 个滑块 min/max/step、速度 4 档、模式 2 档
+FAIL F-04   拖动 θ 滑块（25→40）即时重算：regime 由 static 变 down，且 URL query 的 theta=40  <- before=static after=static url=?theta=25&mus=0.55&muk=0.4&v0=0.0&m=2.0&seed=20261228&t=1.0
+FAIL F-05   播放：data-playing=1 且 t 递增；暂停后 data-playing=0 且 t 冻结  <- playing=0 t1=0 t2=0 paused=0 t3=0 t4=0
+PASS F-06   重置按钮：t 回 0、x=0、v=v0、状态回 static/滑动初始态一致
+PASS F-07   切 select-mode=batch → batch-panel 可见
+FAIL F-08   点击「运行批量自检」→ 表格 24 行（tr[data-idx]）  <- rows=0
+FAIL F-09   批量表 24 行参数 = 独立 mulberry32 生成器（seed=20261228，逐行 θ/μs/μk/v0/m）  <- rows=0 mismatch=[]
+FAIL F-10   批量 summary：data-pass=24/24（且 max|Δt|≤0.02 s、max|Δx|≤0.01 m）  <- {'pass': '0/0', 'errt': '0', 'errx': '0'}
+FAIL F-11   导出 CSV：文件名 incline-friction.csv、表头正确、4001 行数据（t=0…4.000 步长 0.001）  <- name=None lines=0 hdr=[]
+FAIL F-12   CSV 行 t=0 / 2.0 / 4.0 的 x、v 与独立解析解一致（±0.01 m / ±0.05 m/s）  <- bad=[]
+FAIL F-13   确定性：同 URL 重载后再导出的 CSV 逐字节相同；换 seed 后批量场景表改变  <- same=False differ=False
+FAIL Q-01   A-static（θ25, μs.55）：t=2 时 regime=static、a=0、x=0、v=0  <- t=2.0 readout-t=0
+FAIL Q-02   A-static 静力平衡：N=mg·cosθ=17.782、f=mg·sinθ=8.292、f_max=μs·N=9.780（±0.02 N）  <- n=0 f=0 fmax=0
+FAIL Q-03   B-slide-down（θ35, μs.50, μk.35）：t=2 时 x、v、a 与解析解一致  <- t=2.0 readout-t=0
+FAIL Q-04   C-launch-up-stick（θ20, μs.45, μk.30, v0=3）：t=0.25 上行段 v 一致；t=1.0 已停住 x=s_up 且 static  <- t=0.25 readout-t=0; t=1.0 readout-t=0
+FAIL Q-05   D-launch-up-slideback（θ40, μs.50, μk.38, v0=2.5）：t=0.1 上行段、t=2.0 回转下滑段与解析解一致  <- t=0.1 readout-t=0; t=2.0 readout-t=0
+FAIL Q-06   E-launch-down-stop（θ20, μs.50, μk.42, v0=−1.2）：t=1.0 减速中一致；t=3.0 已停 x=x_stop 且 static  <- t=1.0 readout-t=0; t=3.0 readout-t=0
+FAIL Q-07   G-steep（θ55, μs.30, μk.25, v0=1.0）：t=0.05 上行段 v、a 与解析解一致  <- t=0.05 readout-t=0
+FAIL Q-08   H-threshold-static（θ45, μs=1.00）：tanθ=μs（含等号）视为静止  <- t=1.0 readout-t=0
+PASS Q-09   质量无关：θ35 同一 θ/μ 下 m=2.0 与 m=7.5 的 x、v 完全相同（≤1e-9）
+FAIL Q-10   能量账：B 整条 CSV 每行 |e_fric + KE + PE − E0| ≤ 2e-3 J  <- max_residual=None
+FAIL Q-11   physics.js API：simulate 返回 4001 样本、字段齐全、样本 t=2 与独立解析解一致；analyticAt 可用  <- {'n': 4001, 'keys': [], 'x': -5.644071116285901, 'v': -5.636261854680575, 'ax': 0, 'av': 0, 'rkeys': []}
+FAIL Q-12   批量 24 行（seed=20261228）：slides 与解析一致 24/24，t_stop/x_stop 误差 ≤0.02 s / 0.01 m，解析列与独立计算一致  <- rows=0
+FAIL Q-13   批量换种子 777：24 行参数独立重算一致且数值结果与解析一致  <- rows=0
+SUMMARY 18/47 passed
+rc=1 (期望 != 0)
