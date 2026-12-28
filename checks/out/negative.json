@@ -1,0 +1,115 @@
+{
+ "all_ok": true,
+ "cases": [
+  {
+   "id": "N-01",
+   "title": "漏静摩擦判定：v=0 一律按 μk 下滑（tanθ ≤ μs 也不站住）",
+   "verdict": "PASS",
+   "failed": [
+    "F-01",
+    "F-04",
+    "F-10",
+    "Q-01",
+    "Q-02",
+    "Q-04",
+    "Q-06",
+    "Q-08",
+    "Q-12",
+    "Q-13"
+   ],
+   "expected_fail": [
+    "Q-01",
+    "Q-02",
+    "Q-08"
+   ],
+   "missing": [],
+   "passed": 37,
+   "total": 47
+  },
+  {
+   "id": "N-02",
+   "title": "法向力漏 cosθ：N 与摩擦都用 m·g（力读数、摩擦、加速度、能量账全偏）",
+   "verdict": "PASS",
+   "failed": [
+    "F-10",
+    "F-12",
+    "Q-02",
+    "Q-03",
+    "Q-04",
+    "Q-05",
+    "Q-06",
+    "Q-07",
+    "Q-11",
+    "Q-12",
+    "Q-13",
+    "V-09"
+   ],
+   "expected_fail": [
+    "Q-02",
+    "Q-03",
+    "Q-05"
+   ],
+   "missing": [],
+   "passed": 35,
+   "total": 47
+  },
+  {
+   "id": "N-03",
+   "title": "规避契约：批量场景生成器不按 mulberry32，写死同一组参数",
+   "verdict": "PASS",
+   "failed": [
+    "F-09",
+    "F-13",
+    "Q-12",
+    "Q-13"
+   ],
+   "expected_fail": [
+    "F-09",
+    "Q-12",
+    "Q-13"
+   ],
+   "missing": [],
+   "passed": 43,
+   "total": 47
+  },
+  {
+   "id": "N-04",
+   "title": "非确定性：初始速度加 Math.random 抖动（同 URL 重载结果不同）",
+   "verdict": "PASS",
+   "failed": [
+    "F-01",
+    "F-04",
+    "F-06",
+    "F-10",
+    "F-13",
+    "Q-09",
+    "Q-12",
+    "Q-13",
+    "S-09"
+   ],
+   "expected_fail": [
+    "S-09",
+    "F-13"
+   ],
+   "missing": [],
+   "passed": 38,
+   "total": 47
+  },
+  {
+   "id": "N-05",
+   "title": "视觉缺件：摩擦力与重力沿斜面分量箭头没画",
+   "verdict": "PASS",
+   "failed": [
+    "V-06",
+    "V-07"
+   ],
+   "expected_fail": [
+    "V-06",
+    "V-07"
+   ],
+   "missing": [],
+   "passed": 45,
+   "total": 47
+  }
+ ]
+}
