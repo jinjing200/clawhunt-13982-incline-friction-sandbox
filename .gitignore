@@ -1,0 +1,8 @@
+workspace/app/logs/
+checks/out/*_workspace/
+checks/out/neg_*/
+checks/out/server.log
+checks/out/*_stack.log
+__pycache__/
+*.pyc
+.DS_Store
