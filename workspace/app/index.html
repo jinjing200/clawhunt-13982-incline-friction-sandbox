@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>斜面摩擦物理沙盘 · Incline Friction Sandbox</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div data-testid="app" data-ready="0" data-playing="0" data-mode="single">
+  <header>
+    <h1>斜面摩擦物理沙盘</h1>
+    <p class="sub">Incline Friction Sandbox · 固定步长 1 ms · 确定性可复算</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <label>倾角 θ <output data-testid="out-theta">30.0°</output>
+        <input type="range" data-testid="slider-theta" min="5" max="60" step="0.5" value="30"></label>
+      <label>静摩擦 μs <output data-testid="out-mus">0.60</output>
+        <input type="range" data-testid="slider-mus" min="0.05" max="1" step="0.01" value="0.60"></label>
+      <label>动摩擦 μk <output data-testid="out-muk">0.45</output>
+        <input type="range" data-testid="slider-muk" min="0.05" max="1" step="0.01" value="0.45"></label>
+      <label>初速度 v0（+ 上坡 / − 下坡）<output data-testid="out-v0">0.0</output>
+        <input type="range" data-testid="slider-v0" min="-4" max="4" step="0.1" value="0"></label>
+      <label>质量 m（kg）<output data-testid="out-m">2.0</output>
+        <input type="range" data-testid="slider-m" min="0.2" max="10" step="0.1" value="2"></label>
+      <label>随机种子 <input type="number" data-testid="input-seed" value="20261228" min="0" max="4294967295" step="1"></label>
+      <label>模式
+        <select data-testid="select-mode"><option value="single">单次</option><option value="batch">批量自检</option></select></label>
+      <label>回放速度
+        <select data-testid="select-speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      <div class="buttons">
+        <button data-testid="btn-play">播放</button>
+        <button data-testid="btn-reset">重置</button>
+        <button data-testid="btn-export-csv">导出 CSV</button>
+        <button data-testid="btn-batch-run">运行批量自检</button>
+      </div>
+    </section>
+
+    <section class="stage-wrap">
+      <canvas data-testid="stage" width="960" height="600"></canvas>
+      <div data-testid="legend" class="legend">
+        <span data-force="G"><i style="background:#475569"></i>重力 G</span>
+        <span data-force="N"><i style="background:#2563eb"></i>法向力 N</span>
+        <span data-force="f"><i style="background:#dc2626"></i>摩擦力 f</span>
+        <span data-force="gcomp"><i style="background:#7c3aed"></i>重力沿斜面分量</span>
+        <span data-force="v"><i style="background:#059669"></i>速度 v</span>
+        <span data-force="trail"><i style="background:#94a3b8"></i>轨迹</span>
+      </div>
+    </section>
+  </main>
+
+  <section class="readouts">
+    <div>t = <span data-testid="readout-t" data-value="0">0.000</span> s</div>
+    <div>x = <span data-testid="readout-x" data-value="0">0.000</span> m</div>
+    <div>v = <span data-testid="readout-v" data-value="0">0.000</span> m/s</div>
+    <div>a = <span data-testid="readout-a" data-value="0">0.000</span> m/s²</div>
+    <div>状态 <span data-testid="readout-regime" data-regime="static">静止</span></div>
+    <div>N = <span data-testid="readout-n" data-value="0">0.000</span> N</div>
+    <div>f = <span data-testid="readout-f" data-value="0">0.000</span> N</div>
+    <div>f_max = <span data-testid="readout-fmax" data-value="0">0.000</span> N</div>
+  </section>
+
+  <section class="chart-wrap">
+    <svg data-testid="chart" viewBox="0 0 960 220" width="960" height="220"></svg>
+  </section>
+
+  <section data-testid="batch-panel" class="batch" hidden>
+    <h2>批量自检（种子 <span data-testid="batch-seed-label">20261228</span> · 24 场景 · 每场景 10 s）</h2>
+    <p data-testid="batch-summary" data-pass="0/0" data-max-errt="0" data-max-errx="0">未运行</p>
+    <table data-testid="batch-table">
+      <thead><tr>
+        <th>#</th><th>θ</th><th>μs</th><th>μk</th><th>v0</th><th>m</th><th>会动</th>
+        <th>t_stop 解析</th><th>t_stop 数值</th><th>x_stop 解析</th><th>x_stop 数值</th><th>|Δt|</th><th>|Δx|</th><th>通过</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
