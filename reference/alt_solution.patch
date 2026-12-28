@@ -1,0 +1,705 @@
+diff -ruN a_s/app/src/chart.js b/app/src/chart.js
+--- a_s/app/src/chart.js	2026-12-28 20:11:53
++++ b/app/src/chart.js	2026-12-28 20:14:43
+@@ -1,6 +1,38 @@
+-// SVG 图表（原型 v0.3：还没写）
++// SVG 双序列图：v(t) 与 x(t)，每 10 ms 取样（4 s → 401 点）
++import { COLORS } from './config.js';
++
++const W = 960, H = 220, L = 70, R = 20, T = 24, B = 40;
++
++function polyline(samples, key, stepMs) {
++  const step = Math.max(1, Math.round(stepMs / 1));
++  let vmin = Infinity, vmax = -Infinity;
++  const pts = [];
++  for (let i = 0; i < samples.length; i += step) {
++    const val = samples[i][key];
++    if (val < vmin) vmin = val;
++    if (val > vmax) vmax = val;
++    pts.push([samples[i].t, val]);
++  }
++  const tmax = samples[samples.length - 1].t || 1;
++  if (vmax - vmin < 1e-9) { vmax += 1; vmin -= 1; }
++  const sx = (t) => L + (t / tmax) * (W - L - R);
++  const sy = (v) => (H - B) - ((v - vmin) / (vmax - vmin)) * (H - T - B);
++  const str = pts.map((p) => sx(p[0]).toFixed(1) + ',' + sy(p[1]).toFixed(1)).join(' ');
++  return { str, vmin, vmax };
++}
++
+ export function renderChart(params, samples) {
+   const svg = document.querySelector('[data-testid="chart"]');
+   if (!svg) return;
+-  svg.innerHTML = '';
++  const pv = polyline(samples, 'v', 10);
++  const px = polyline(samples, 'x', 10);
++  svg.innerHTML =
++    '<g data-testid="chart-frame">' +
++    '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="' + COLORS.ramp + '" stroke-width="1.5"/>' +
++    '<line x1="' + L + '" y1="' + T + '" x2="' + L + '" y2="' + (H - B) + '" stroke="' + COLORS.ramp + '" stroke-width="1.5"/>' +
++    '<text x="' + ((W + L) / 2) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="14" fill="' + COLORS.ramp + '">t / s</text>' +
++    '<text x="8" y="18" font-size="13" fill="' + COLORS.ramp + '">v / (m·s⁻¹) 与 x / m</text>' +
++    '<polyline data-testid="series-v" fill="none" stroke="' + COLORS.velocity + '" stroke-width="2" points="' + pv.str + '"/>' +
++    '<polyline data-testid="series-x" fill="none" stroke="' + COLORS.normal + '" stroke-width="2" points="' + px.str + '"/>' +
++    '</g>';
+ }
+diff -ruN a_s/app/src/config.js b/app/src/config.js
+--- a_s/app/src/config.js	2026-12-28 20:11:53
++++ b/app/src/config.js	2026-12-28 20:14:43
+@@ -1,23 +1,45 @@
+-// 全局常量（原型 v0.3：只放了一部分，颜色/限值/批量常量等按设计规格补齐）
++// 全局常量与契约参数（颜色 / 布局 / 限值 / 默认值）
+ export const G = 9.81;
+-export const DT = 0.001;
+-export const T_MAX = 4.0;
++export const DT = 0.001;          // 固定步长（秒），契约值，不许改
++export const T_MAX = 4.0;         // 单次仿真时长（秒）
++export const BATCH_TMAX = 10.0;   // 批量自检每个场景的仿真时长（秒）
++export const BATCH_COUNT = 24;    // 批量自检场景数
+ 
+ export const DEFAULTS = { thetaDeg: 30, muS: 0.60, muK: 0.45, m: 2.0, v0: 0, seed: 20261228, t: 0 };
+ 
+ export const COLORS = {
+   bg: '#f8fafc',
+   ramp: '#334155',
++  tick: '#cbd5e1',
+   block: '#f59e0b',
+-  gravity: '#94a3b8',
++  blockEdge: '#92400e',
++  gravity: '#475569',
++  normal: '#2563eb',
++  friction: '#dc2626',
++  gcomp: '#7c3aed',
++  velocity: '#059669',
++  trail: '#94a3b8',
+ };
+ 
+ export const STAGE = { width: 960, height: 600 };
+ 
+ export const LAYOUT = {
+-  footX: 120, footY: 500,
+-  slopeLenPx: 640,
+-  startS: 320,
+-  pxPerM: 120,
+-  blockW: 56, blockH: 36,
++  footX: 120, footY: 500,     // 斜面底端（像素）
++  slopeLenPx: 640,             // 坡面像素长度
++  startS: 320,                 // 滑块初始沿坡距离（像素，坡面中点）
++  pxPerM: 120,                 // 沿坡位移：1 m = 120 px
++  blockW: 56, blockH: 36,      // 滑块像素尺寸
++  arrowPxPerN: 12,             // 力箭头比例：1 N = 12 px
++  arrowPxPerMs: 40,            // 速度箭头比例：1 m/s = 40 px
++  arrowMaxPx: 180,             // 箭头最大像素长度
+ };
++
++export const LIMITS = {
++  thetaDeg: { min: 5, max: 60, step: 0.5 },
++  muS: { min: 0.05, max: 1.0, step: 0.01 },
++  muK: { min: 0.05, max: 1.0, step: 0.01 },
++  v0: { min: -4, max: 4, step: 0.1 },
++  m: { min: 0.2, max: 10, step: 0.1 },
++};
++
++export const REGIME_TEXT = { static: '静止', up: '沿斜面向上滑', down: '沿斜面向下滑' };
+diff -ruN a_s/app/src/csv.js b/app/src/csv.js
+--- a_s/app/src/csv.js	2026-12-28 20:11:53
++++ b/app/src/csv.js	2026-12-28 20:14:43
+@@ -1,6 +1,21 @@
+-// CSV 导出（原型 v0.3：只有表头，没有数据行）
++// CSV 导出：表头固定，行数与仿真样本一一对应
+ export const CSV_HEADER = 't,x,v,a,regime,f_actual,e_fric,ke,pe';
+ 
+ export function buildCsv(samples) {
+-  return CSV_HEADER + '\n';
++  const lines = [CSV_HEADER];
++  for (let i = 0; i < samples.length; i++) {
++    const s = samples[i];
++    lines.push([
++      s.t.toFixed(3),
++      s.x.toFixed(6),
++      s.v.toFixed(6),
++      s.a.toFixed(6),
++      s.regime,
++      s.f.toFixed(4),
++      s.eFric.toFixed(6),
++      s.ke.toFixed(6),
++      s.pe.toFixed(6),
++    ].join(','));
++  }
++  return lines.join('\n') + '\n';
+ }
+diff -ruN a_s/app/src/main.js b/app/src/main.js
+--- a_s/app/src/main.js	2026-12-28 20:11:53
++++ b/app/src/main.js	2026-12-28 20:14:43
+@@ -1,27 +1,228 @@
+-// 入口（原型 v0.3：不做 URL 深链、改滑块不重算、按钮大多没接线、批量自检没做）
+-import { T_MAX, DEFAULTS } from './config.js';
+-import { simulate } from './physics.js';
++// 入口：URL 深链 ↔ 控件 ↔ 物理 ↔ 渲染 ↔ 读数 ↔ 批量自检 ↔ CSV
++import { DT, T_MAX, BATCH_TMAX, BATCH_COUNT, DEFAULTS, REGIME_TEXT } from './config.js';
++import { simulate, analyticAt, generateScenarios } from './physics.js';
+ import { drawScene } from './render.js';
+ import { renderChart } from './chart.js';
++import { buildCsv } from './csv.js';
+ 
+ const $ = (id) => document.querySelector('[data-testid="' + id + '"]');
+ const app = $('app');
+ 
+-const P = { thetaDeg: DEFAULTS.thetaDeg, muS: DEFAULTS.muS, muK: DEFAULTS.muK, v0: DEFAULTS.v0, m: DEFAULTS.m, seed: DEFAULTS.seed };
++function numOr(v, d) {
++  const n = Number(v);
++  return (v !== null && v !== '' && isFinite(n)) ? n : d;
++}
++
++function readParams() {
++  const q = new URLSearchParams(location.search);
++  return {
++    thetaDeg: numOr(q.get('theta'), DEFAULTS.thetaDeg),
++    muS: numOr(q.get('mus'), DEFAULTS.muS),
++    muK: numOr(q.get('muk'), DEFAULTS.muK),
++    v0: numOr(q.get('v0'), DEFAULTS.v0),
++    m: numOr(q.get('m'), DEFAULTS.m),
++    seed: Math.round(numOr(q.get('seed'), DEFAULTS.seed)),
++    t: numOr(q.get('t'), 0),
++  };
++}
++
++const P = readParams();
++let cursor = Math.max(0, Math.min(T_MAX, P.t));
++let speed = 1;
++let playing = false;
+ let series = simulate(P);
++let batchRows = [];
+ 
+-// 滑块只改标签文字，不重算
+-$('slider-theta').addEventListener('input', (e) => { $('out-theta').textContent = Number(e.target.value).toFixed(1) + '°'; });
+-$('slider-mus').addEventListener('input', (e) => { $('out-mus').textContent = Number(e.target.value).toFixed(2); });
+-$('slider-muk').addEventListener('input', (e) => { $('out-muk').textContent = Number(e.target.value).toFixed(2); });
+-$('slider-v0').addEventListener('input', (e) => { $('out-v0').textContent = Number(e.target.value).toFixed(1); });
+-$('slider-m').addEventListener('input', (e) => { $('out-m').textContent = Number(e.target.value).toFixed(1); });
++function writeUrl() {
++  const q = new URLSearchParams();
++  q.set('theta', String(P.thetaDeg));
++  q.set('mus', String(P.muS));
++  q.set('muk', String(P.muK));
++  q.set('v0', String(P.v0));
++  q.set('m', String(P.m));
++  q.set('seed', String(P.seed));
++  q.set('t', cursor.toFixed(3));
++  history.replaceState(null, '', '?' + q.toString());
++}
+ 
++function setReadout(id, val, digits) {
++  const el = $('readout-' + id);
++  el.setAttribute('data-value', String(Number(val.toFixed(6))));
++  el.textContent = Number(val).toFixed(digits);
++}
++
++function renderAll() {
++  const idx = Math.max(0, Math.min(series.samples.length - 1, Math.round(cursor / DT)));
++  const s = series.samples[idx];
++  setReadout('t', s.t, 3);
++  setReadout('x', s.x, 3);
++  setReadout('v', s.v, 3);
++  setReadout('a', s.a, 3);
++  setReadout('n', s.normal, 3);
++  setReadout('f', s.f, 3);
++  setReadout('fmax', s.fMax, 3);
++  const rg = $('readout-regime');
++  rg.setAttribute('data-regime', s.regime);
++  rg.textContent = REGIME_TEXT[s.regime];
++  const ctx = $('stage').getContext('2d');
++  drawScene(ctx, P, series.samples, idx);
++  renderChart(P, series.samples);
++  writeUrl();
++}
++
++function syncControls() {
++  $('slider-theta').value = String(P.thetaDeg);
++  $('slider-mus').value = String(P.muS);
++  $('slider-muk').value = String(P.muK);
++  $('slider-v0').value = String(P.v0);
++  $('slider-m').value = String(P.m);
++  $('input-seed').value = String(P.seed);
++  $('out-theta').textContent = P.thetaDeg.toFixed(1) + '°';
++  $('out-mus').textContent = P.muS.toFixed(2);
++  $('out-muk').textContent = P.muK.toFixed(2);
++  $('out-v0').textContent = P.v0.toFixed(1);
++  $('out-m').textContent = P.m.toFixed(1);
++  $('select-mode').value = app.dataset.mode || 'single';
++}
++
++function recompute() {
++  series = simulate(P);
++  if (cursor > T_MAX) cursor = T_MAX;
++  renderAll();
++}
++
++function bindRange(id, key, fmt) {
++  const el = $('slider-' + id);
++  el.addEventListener('input', () => {
++    P[key] = Number(el.value);
++    $('out-' + id).textContent = fmt(P[key]);
++    recompute();
++  });
++}
++
++bindRange('theta', 'thetaDeg', (v) => v.toFixed(1) + '°');
++bindRange('mus', 'muS', (v) => v.toFixed(2));
++bindRange('muk', 'muK', (v) => v.toFixed(2));
++bindRange('v0', 'v0', (v) => v.toFixed(1));
++bindRange('m', 'm', (v) => v.toFixed(1));
++
++$('input-seed').addEventListener('input', (e) => {
++  const n = Number(e.target.value);
++  if (isFinite(n) && n >= 0) P.seed = Math.round(n);
++});
++
++$('select-speed').addEventListener('change', (e) => { speed = Number(e.target.value) || 1; });
++
+ $('select-mode').addEventListener('change', (e) => {
+-  app.dataset.mode = e.target.value;
+-  $('batch-panel').hidden = (e.target.value !== 'batch');
++  const mode = e.target.value;
++  app.dataset.mode = mode;
++  $('batch-panel').hidden = (mode !== 'batch');
++  if (mode === 'batch') $('batch-seed-label').textContent = String(P.seed);
+ });
+ 
+-drawScene($('stage').getContext('2d'), P, series.samples, 0);
+-renderChart(P, series.samples);
++let lastTs = 0;
++function tick(ts) {
++  if (!playing) return;
++  if (!lastTs) lastTs = ts;
++  const dReal = Math.min(0.1, (ts - lastTs) / 1000);
++  lastTs = ts;
++  cursor = Math.min(T_MAX, cursor + dReal * speed);
++  renderAll();
++  if (cursor >= T_MAX) {
++    playing = false;
++    app.dataset.playing = '0';
++    $('btn-play').textContent = '播放';
++    return;
++  }
++  requestAnimationFrame(tick);
++}
++
++$('btn-play').addEventListener('click', () => {
++  playing = !playing;
++  app.dataset.playing = playing ? '1' : '0';
++  $('btn-play').textContent = playing ? '暂停' : '播放';
++  if (playing) {
++    if (cursor >= T_MAX) cursor = 0;
++    lastTs = 0;
++    requestAnimationFrame(tick);
++  }
++});
++
++$('btn-reset').addEventListener('click', () => {
++  playing = false;
++  app.dataset.playing = '0';
++  $('btn-play').textContent = '播放';
++  cursor = 0;
++  recompute();
++});
++
++// ---------------- 批量自检
++function runBatch() {
++  const scen = generateScenarios(P.seed, BATCH_COUNT);
++  const tbody = document.querySelector('[data-testid="batch-table"] tbody');
++  tbody.innerHTML = '';
++  batchRows = [];
++  let maxErrT = 0, maxErrX = 0, passCount = 0;
++  const fmt = (v, d) => (v === null || v === undefined) ? '—' : Number(v).toFixed(d);
++
++  for (let i = 0; i < scen.length; i++) {
++    const sc = scen[i];
++    const res = simulate(sc, BATCH_TMAX);
++    const an = analyticAt(sc, BATCH_TMAX);
++    const bothT = (res.tStop !== null && an.tStop !== null);
++    const bothX = (res.xStop !== null && an.xStop !== null);
++    const errT = bothT ? Math.abs(res.tStop - an.tStop) : null;
++    const errX = bothX ? Math.abs(res.xStop - an.xStop) : null;
++    const slidesOK = (!!res.slides) === (!!an.slides);
++    const stopOK = (res.tStop === null) === (an.tStop === null)
++      && (!bothT || errT <= 0.02) && (!bothX || errX <= 0.01);
++    const pass = slidesOK && stopOK;
++    if (errT !== null && errT > maxErrT) maxErrT = errT;
++    if (errX !== null && errX > maxErrX) maxErrX = errX;
++    if (pass) passCount++;
++    const row = {
++      idx: i, theta: sc.thetaDeg, muS: sc.muS, muK: sc.muK, v0: sc.v0, m: sc.m,
++      slides: String(!!an.slides), tStopAna: fmt(an.tStop, 3), tStopNum: fmt(res.tStop, 3),
++      xStopAna: fmt(an.xStop, 4), xStopNum: fmt(res.xStop, 4),
++      errT: fmt(errT, 4), errX: fmt(errX, 4), pass: String(pass),
++    };
++    batchRows.push(row);
++    const tr = document.createElement('tr');
++    tr.setAttribute('data-idx', String(i));
++    const cols = ['idx', 'theta', 'muS', 'muK', 'v0', 'm', 'slides', 'tStopAna', 'tStopNum', 'xStopAna', 'xStopNum', 'errT', 'errX', 'pass'];
++    for (const c of cols) {
++      const td = document.createElement('td');
++      td.setAttribute('data-col', c);
++      td.textContent = String(row[c]);
++      tr.appendChild(td);
++    }
++    tbody.appendChild(tr);
++  }
++  const sum = $('batch-summary');
++  sum.setAttribute('data-pass', passCount + '/' + scen.length);
++  sum.setAttribute('data-max-errt', maxErrT.toFixed(4));
++  sum.setAttribute('data-max-errx', maxErrX.toFixed(4));
++  sum.textContent = '通过 ' + passCount + '/' + scen.length + ' · max|Δt_stop| = '
++    + maxErrT.toFixed(4) + ' s · max|Δx_stop| = ' + maxErrX.toFixed(4) + ' m';
++  $('batch-seed-label').textContent = String(P.seed);
++}
++
++$('btn-batch-run').addEventListener('click', runBatch);
++
++// ---------------- CSV 导出
++$('btn-export-csv').addEventListener('click', () => {
++  const csv = buildCsv(series.samples);
++  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
++  const a = document.createElement('a');
++  a.href = URL.createObjectURL(blob);
++  a.download = 'incline-friction.csv';
++  document.body.appendChild(a);
++  a.click();
++  a.remove();
++  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
++});
++
++// ---------------- 初始化
++syncControls();
++renderAll();
+ app.dataset.ready = '1';
+diff -ruN a_s/app/src/physics.js b/app/src/physics.js
+--- a_s/app/src/physics.js	2026-12-28 20:11:53
++++ b/app/src/physics.js	2026-12-28 20:14:43
+@@ -1,45 +1,102 @@
+-// 斜面摩擦物理核心（原型 v0.3 —— 半成品：没有静摩擦判定、没有回转滑落、没有批量场景生成）
++// 物料 B：另一种正确实现 —— 全程闭式解（事件驱动分段），不逐步积分。
++// 与参考解（固定步长 1 ms 数值积分 + 过零子步精化）算法完全不同，但输出同一条物理轨迹。
+ import { G, DT, T_MAX } from './config.js';
++import { mulberry32 } from './prng.js';
+ 
+ export { G, DT };
+ 
+-/** 数值仿真（原型）：固定步长半隐式欧拉。 */
+-export function simulate(params, tMax = T_MAX) {
+-  const thetaDeg = params.thetaDeg, muK = params.muK, m = params.m, muS = params.muS;
+-  const th = thetaDeg * Math.PI / 180;
++const DEG = Math.PI / 180;
++
++function ctx(params) {
++  const th = params.thetaDeg * DEG;
+   const s = Math.sin(th), c = Math.cos(th);
+-  const dt = DT;
+-  const n = Math.round(tMax / dt);
+-  const samples = new Array(n + 1);
+-  // TODO: 初始速度的随机抖动不该存在（确定性契约要求同参数同结果）
+-  let v = params.v0 + (Math.random() - 0.5) * 0.05;
+-  let x = 0, eFric = 0;
+-  let tStop = null, xStop = null, slides = false;
++  return { th, s, c, tan: s / c, muS: params.muS, muK: params.muK, m: params.m, v0: params.v0 };
++}
+ 
++function branch(k) {
++  // 返回 {tUp, tStop, xStop, staticOK, kind}
++  const { s, c, tan, muS, muK, v0 } = k;
++  if (v0 === 0) {
++    if (tan <= muS) return { kind: 'rest', tStop: 0, xStop: 0 };
++    return { kind: 'down', tStop: null, xStop: null, ad: G * (s - muK * c) };
++  }
++  if (v0 > 0) {
++    const a1 = G * (s + muK * c), tUp = v0 / a1, sUp = v0 * v0 / (2 * a1);
++    if (tan <= muS) return { kind: 'upstick', a1, tUp, xStop: sUp, tStop: tUp };
++    return { kind: 'upback', a1, tUp, sUp, ad: G * (s - muK * c) };
++  }
++  if (muK >= tan) {
++    const a2 = G * (muK * c - s);
++    if (a2 <= 1e-12) return { kind: 'cruise', a2: 0, tStop: null, xStop: null };
++    return { kind: 'downstop', a2, tStop: -v0 / a2, xStop: -0.5 * v0 * v0 / a2 };
++  }
++  return { kind: 'down', ad: G * (s - muK * c), tStop: null, xStop: null };
++}
++
++export function analyticAt(params, t) {
++  const k = ctx(params);
++  const b = branch(k);
++  const v0 = k.v0;
++  switch (b.kind) {
++    case 'rest':
++      return { x: 0, v: 0, a: 0, regime: 'static', tStop: 0, xStop: 0, slides: false };
++    case 'down':
++      return { x: -0.5 * b.ad * t * t, v: -b.ad * t, a: -b.ad, regime: 'down', tStop: null, xStop: null, slides: t > 0 };
++    case 'upstick':
++      if (t < b.tUp) return { x: v0 * t - 0.5 * b.a1 * t * t, v: v0 - b.a1 * t, a: -b.a1, regime: 'up', tStop: null, xStop: null, slides: true };
++      return { x: b.xStop, v: 0, a: 0, regime: 'static', tStop: b.tStop, xStop: b.xStop, slides: true };
++    case 'upback':
++      if (t < b.tUp) return { x: v0 * t - 0.5 * b.a1 * t * t, v: v0 - b.a1 * t, a: -b.a1, regime: 'up', tStop: null, xStop: null, slides: true };
++      return { x: b.sUp - 0.5 * b.ad * (t - b.tUp) * (t - b.tUp), v: -b.ad * (t - b.tUp), a: -b.ad, regime: 'down', tStop: null, xStop: null, slides: true };
++    case 'cruise':
++      return { x: v0 * t, v: v0, a: 0, regime: 'down', tStop: null, xStop: null, slides: true };
++    case 'downstop':
++      if (t < b.tStop) return { x: v0 * t + 0.5 * b.a2 * t * t, v: v0 + b.a2 * t, a: b.a2, regime: 'down', tStop: null, xStop: null, slides: true };
++      return { x: b.xStop, v: 0, a: 0, regime: 'static', tStop: b.tStop, xStop: b.xStop, slides: true };
++    default:
++      throw new Error('unreachable');
++  }
++}
++
++export function simulate(params, tMax = T_MAX) {
++  const k = ctx(params);
++  const n = Math.round(tMax / DT);
++  const samples = new Array(n + 1);
++  const b = branch(k);
++  const e0 = 0.5 * k.m * k.v0 * k.v0;
++  let tStop = b.tStop === undefined ? null : b.tStop;
++  let xStop = b.xStop === undefined ? null : b.xStop;
++  if (tStop !== null && tStop > tMax) { tStop = null; xStop = null; }
+   for (let i = 0; i <= n; i++) {
+-    const a = v === 0 ? -G * (s - muK * c) : -G * s - Math.sign(v) * muK * G * c;
++    const t = i * DT;
++    const st = analyticAt(params, Math.min(t, tMax));
++    const f = st.regime === 'static' ? k.m * G * k.s : k.muK * k.m * G * k.c;
++    const ke = 0.5 * k.m * st.v * st.v;
++    const pe = k.m * G * st.x * k.s;
++    let eFric = e0 - ke - pe;
++    if (eFric < 0 && eFric > -1e-9) eFric = 0;
+     samples[i] = {
+-      t: i * dt, x, v, a, regime: v > 0 ? 'up' : (v < 0 ? 'down' : 'static'),
+-      f: muK * m * G, fMax: muS * m * G, normal: m * G,
+-      eFric, ke: 0.5 * m * v * v, pe: m * G * x * s,
++      t, x: st.x, v: st.v, a: st.a, regime: st.regime,
++      f, fMax: k.muS * k.m * G * k.c, normal: k.m * G * k.c,
++      eFric, ke, pe,
+     };
+-    if (i === n) break;
+-    if (v === 0 && i > 0 && tStop === null && s / c <= muS) { tStop = i * dt; xStop = x; }
+-    const dx = v * dt + 0.5 * a * dt * dt;
+-    x += dx; eFric += muK * m * G * Math.abs(dx);
+-    v = v + a * dt;
+-    if (v < 0 && samples[i].v > 0) { v = 0; }   // 原型的停止处理：上行到顶就粘住，不回转
+-    if (v !== 0) slides = true;
+   }
++  const slides = (k.v0 !== 0) || (k.tan > k.muS) || (b.kind === 'downstop');
+   return { samples, tStop, xStop, slides };
+ }
+ 
+-/** 解析解（原型：占位，未实现） */
+-export function analyticAt(params, t) {
+-  return { x: 0, v: 0, a: 0, regime: 'static', tStop: null, xStop: null, slides: false };
+-}
+-
+-/** 批量自检场景生成（原型：占位，未实现） */
+ export function generateScenarios(seed, count = 24) {
+-  return [];
++  const r = mulberry32(seed);
++  const out = [];
++  for (let i = 0; i < count; i++) {
++    const u = [r(), r(), r(), r(), r(), r()];
++    const thetaDeg = Number((Math.round((5 + 55 * u[0]) * 2) / 2).toFixed(1));
++    const muS = Number((Math.round((0.10 + 0.80 * u[1]) * 100) / 100).toFixed(2));
++    const muK = Number((Math.round((0.05 + (muS - 0.05) * u[2]) * 100) / 100).toFixed(2));
++    const vabs = Number((Math.round((1.0 + 3.0 * u[4]) * 10) / 10).toFixed(1));
++    const v0 = u[3] < 0.35 ? 0 : (u[3] < 0.70 ? vabs : -vabs);
++    const m = Number((Math.round((0.5 + 4.5 * u[5]) * 10) / 10).toFixed(1));
++    out.push({ index: i, thetaDeg, muS, muK, v0, m });
++  }
++  return out;
+ }
+diff -ruN a_s/app/src/prng.js b/app/src/prng.js
+--- a_s/app/src/prng.js	1970-01-01 08:00:00
++++ b/app/src/prng.js	2026-12-28 20:14:43
+@@ -0,0 +1,10 @@
++// 确定性伪随机数：mulberry32（契约指定算法，跨语言可复算）
++export function mulberry32(seed) {
++  let a = (seed >>> 0);
++  return function next() {
++    a = (a + 0x6D2B79F5) | 0;
++    let t = Math.imul(a ^ (a >>> 15), 1 | a);
++    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
++    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
++  };
++}
+diff -ruN a_s/app/src/render.js b/app/src/render.js
+--- a_s/app/src/render.js	2026-12-28 20:11:53
++++ b/app/src/render.js	2026-12-28 20:14:43
+@@ -1,48 +1,162 @@
+-// Canvas 2D 渲染（原型 v0.3：只画了斜面、滑块和一根重力箭头）
++// Canvas 2D 渲染：斜面、滑块、轨迹、受力/速度箭头
+ import { G, COLORS, STAGE, LAYOUT } from './config.js';
+ 
+ const DEG = Math.PI / 180;
+ 
+ function geometry(thetaDeg) {
+   const th = thetaDeg * DEG;
+-  const d = { x: Math.cos(th), y: -Math.sin(th) };
+-  const n = { x: -Math.sin(th), y: -Math.cos(th) };
+-  return { th, d, n, foot: { x: LAYOUT.footX, y: LAYOUT.footY } };
++  const d = { x: Math.cos(th), y: -Math.sin(th) };      // 沿斜面向上（屏幕坐标，y 向下）
++  const n = { x: -Math.sin(th), y: -Math.cos(th) };     // 坡面外法向
++  const foot = { x: LAYOUT.footX, y: LAYOUT.footY };
++  return { th, d, n, foot };
+ }
+ 
+ export function blockCenter(thetaDeg, xm) {
+   const g = geometry(thetaDeg);
+   const s = LAYOUT.startS + xm * LAYOUT.pxPerM;
+-  return { x: g.foot.x + s * g.d.x + g.n.x * (LAYOUT.blockH / 2), y: g.foot.y + s * g.d.y + g.n.y * (LAYOUT.blockH / 2), g, s };
++  return {
++    x: g.foot.x + s * g.d.x + g.n.x * (LAYOUT.blockH / 2),
++    y: g.foot.y + s * g.d.y + g.n.y * (LAYOUT.blockH / 2),
++    g, s,
++  };
+ }
+ 
++function clampLen(px) {
++  return Math.max(0, Math.min(LAYOUT.arrowMaxPx, px));
++}
++
++function arrow(ctx, x0, y0, dx, dy, len, color, width = 4) {
++  if (len < 6) return;
++  const ux = dx, uy = dy;
++  const x1 = x0 + ux * len, y1 = y0 + uy * len;
++  ctx.strokeStyle = color;
++  ctx.fillStyle = color;
++  ctx.lineWidth = width;
++  ctx.lineCap = 'round';
++  ctx.beginPath();
++  ctx.moveTo(x0, y0);
++  ctx.lineTo(x1, y1);
++  ctx.stroke();
++  const h = Math.min(14, len * 0.35);
++  const px = -uy, py = ux;
++  ctx.beginPath();
++  ctx.moveTo(x1, y1);
++  ctx.lineTo(x1 - ux * h + px * h * 0.55, y1 - uy * h + py * h * 0.55);
++  ctx.lineTo(x1 - ux * h - px * h * 0.55, y1 - uy * h - py * h * 0.55);
++  ctx.closePath();
++  ctx.fill();
++}
++
+ export function drawScene(ctx, params, samples, idx) {
++  const W = STAGE.width, H = STAGE.height;
++  ctx.clearRect(0, 0, W, H);
+   ctx.fillStyle = COLORS.bg;
+-  ctx.fillRect(0, 0, STAGE.width, STAGE.height);
++  ctx.fillRect(0, 0, W, H);
++
+   const thetaDeg = params.thetaDeg;
+   const g = geometry(thetaDeg);
+   const foot = g.foot;
+   const apex = { x: foot.x + g.d.x * LAYOUT.slopeLenPx, y: foot.y + g.d.y * LAYOUT.slopeLenPx };
++
++  // 地面
+   ctx.strokeStyle = COLORS.ramp;
++  ctx.lineWidth = 3;
++  ctx.beginPath();
++  ctx.moveTo(40, LAYOUT.footY);
++  ctx.lineTo(W - 40, LAYOUT.footY);
++  ctx.stroke();
++
++  // 斜面临界面 + 刻度（每 0.5 m）
++  ctx.strokeStyle = COLORS.ramp;
+   ctx.lineWidth = 10;
++  ctx.lineCap = 'round';
+   ctx.beginPath();
+   ctx.moveTo(foot.x, foot.y);
+   ctx.lineTo(apex.x, apex.y);
+   ctx.stroke();
++  ctx.strokeStyle = COLORS.tick;
++  ctx.lineWidth = 2;
++  for (let k = 0; k <= 10; k++) {
++    const s = (LAYOUT.slopeLenPx * k) / 10;
++    const bx = foot.x + g.d.x * s, by = foot.y + g.d.y * s;
++    ctx.beginPath();
++    ctx.moveTo(bx + g.n.x * 6, by + g.n.y * 6);
++    ctx.lineTo(bx + g.n.x * 18, by + g.n.y * 18);
++    ctx.stroke();
++  }
+ 
++  // 角度弧与标注
++  const arcR = 70;
++  ctx.strokeStyle = COLORS.ramp;
++  ctx.lineWidth = 2;
++  ctx.beginPath();
++  ctx.arc(foot.x, foot.y, arcR, -g.th, 0);
++  ctx.stroke();
++  ctx.fillStyle = COLORS.ramp;
++  ctx.font = '18px system-ui, sans-serif';
++  ctx.fillText('θ = ' + thetaDeg.toFixed(1) + '°', foot.x + arcR + 8, foot.y - 8);
++
++  // 轨迹（滑块中心）
++  if (idx >= 2) {
++    ctx.strokeStyle = COLORS.trail;
++    ctx.lineWidth = 2;
++    ctx.beginPath();
++    const step = Math.max(1, Math.floor(samples.length / 400));
++    let first = true;
++    for (let i = 0; i <= idx; i += step) {
++      const c = blockCenter(thetaDeg, samples[i].x);
++      if (first) { ctx.moveTo(c.x, c.y); first = false; } else ctx.lineTo(c.x, c.y);
++    }
++    const cLast = blockCenter(thetaDeg, samples[idx].x);
++    ctx.lineTo(cLast.x, cLast.y);
++    ctx.stroke();
++  }
++
++  // 滑块
+   const c = blockCenter(thetaDeg, samples[idx].x);
+   ctx.save();
+   ctx.translate(c.x, c.y);
+   ctx.rotate(-g.th);
+   ctx.fillStyle = COLORS.block;
+-  ctx.fillRect(-LAYOUT.blockW / 2, -LAYOUT.blockH / 2, LAYOUT.blockW, LAYOUT.blockH);
+-  ctx.restore();
+-
+-  // 只有重力箭头；法向力 / 摩擦力 / 重力分量 / 速度 / 轨迹 / 力矩箭头都还没画
+-  ctx.strokeStyle = COLORS.gravity;
+-  ctx.lineWidth = 4;
++  ctx.strokeStyle = COLORS.blockEdge;
++  ctx.lineWidth = 2;
+   ctx.beginPath();
+-  ctx.moveTo(c.x, c.y);
+-  ctx.lineTo(c.x, c.y + params.m * G * 12);
++  ctx.rect(-LAYOUT.blockW / 2, -LAYOUT.blockH / 2, LAYOUT.blockW, LAYOUT.blockH);
++  ctx.fill();
+   ctx.stroke();
++  ctx.restore();
++
++  const smp = samples[idx];
++  const m = params.m;
++  const N = smp.normal;
++  const Gmag = m * G;
++  const Gcomp = m * G * Math.sin(g.th);
++  const fNow = smp.f;
++  const vmag = Math.abs(smp.v);
++
++  // 接触点（坡面上的作用点）
++  const P = { x: c.x - g.n.x * (LAYOUT.blockH / 2), y: c.y - g.n.y * (LAYOUT.blockH / 2) };
++
++  // 重力 G：从滑块中心竖直向下
++  arrow(ctx, c.x, c.y, 0, 1, clampLen(Gmag * LAYOUT.arrowPxPerN), COLORS.gravity, 4);
++  // 法向力 N：从接触点沿外法向
++  arrow(ctx, P.x, P.y, g.n.x, g.n.y, clampLen(N * LAYOUT.arrowPxPerN), COLORS.normal, 4);
++  // 摩擦力 f：从接触点沿坡面（滑动→与速度反向；静止→沿坡面向上）
++  let fdx, fdy;
++  if (Math.abs(smp.v) > 1e-9) {
++    const sgn = smp.v > 0 ? -1 : 1;
++    fdx = g.d.x * sgn; fdy = g.d.y * sgn;
++  } else {
++    fdx = g.d.x; fdy = g.d.y;
++  }
++  arrow(ctx, P.x, P.y, fdx, fdy, clampLen(fNow * LAYOUT.arrowPxPerN), COLORS.friction, 4);
++  // 重力沿斜面分量：从中心偏下 10 px，沿坡面向下
++  arrow(ctx, c.x - g.n.x * 10, c.y - g.n.y * 10, -g.d.x, -g.d.y,
++        clampLen(Gcomp * LAYOUT.arrowPxPerN), COLORS.gcomp, 4);
++  // 速度向量：从中心偏上 10 px，沿运动方向
++  if (vmag > 0.02) {
++    const sgn = smp.v > 0 ? 1 : -1;
++    arrow(ctx, c.x + g.n.x * 10, c.y + g.n.y * 10, g.d.x * sgn, g.d.y * sgn,
++          clampLen(vmag * LAYOUT.arrowPxPerMs), COLORS.velocity, 4);
++  }
+ }
