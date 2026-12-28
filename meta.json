@@ -35,7 +35,7 @@
   "broken_baseline": "18/47 passed (rc=1, 29 FAIL)",
   "reference_solution": "47/47 passed (rc=0)",
   "alternative_solution": "47/47 passed (rc=0, 分段闭式解)",
-  "negative": "5/5 rejected (N-01 37/47, N-02 35/47, N-03 43/47, N-04 38/47, N-05 45/47)",
+  "negative": "5/5 rejected (N-01 37/47, N-02 35/47, N-03 43/47, N-04 37-38/47 随机抖动, N-05 45/47)",
   "pipeline_seconds": 122
  },
  "gaps_in_initial_workspace": [
@@ -49,7 +49,7 @@
   "G8 index.html / styles.css 缺 data-testid 契约与图例"
  ],
  "sources": "SOURCES.md（全部自建合成数据；依赖许可证已列明；授权覆盖 AI 训练与评测，允许改写再分发）",
- "generated_at": "2026-12-28T20:49:44+0800",
+ "generated_at": "2026-12-28T20:54:20+0800",
  "manifest_excludes": [
   "meta.json",
   "meta-files.json",
@@ -156,8 +156,8 @@
   },
   {
    "path": "checks/out/runtime-notes.md",
-   "bytes": 3937,
-   "sha256": "09010254e4c16a91aca5f786ebe374998c6a6cb9d7e3b7df253e66f3eaed1072"
+   "bytes": 4182,
+   "sha256": "3217400abcf058459b5b9c5b4ddd3b05b23dfb4c0190e09f1783a39039121aa5"
   },
   {
    "path": "checks/out/visual_sliding.png",
