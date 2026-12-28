@@ -49,7 +49,7 @@
   "G8 index.html / styles.css 缺 data-testid 契约与图例"
  ],
  "sources": "SOURCES.md（全部自建合成数据；依赖许可证已列明；授权覆盖 AI 训练与评测，允许改写再分发）",
- "generated_at": "2026-12-28T20:44:46+0800",
+ "generated_at": "2026-12-28T20:49:44+0800",
  "manifest_excludes": [
   "meta.json",
   "meta-files.json",
@@ -156,8 +156,8 @@
   },
   {
    "path": "checks/out/runtime-notes.md",
-   "bytes": 3083,
-   "sha256": "954211ecd4313152a6514e75c5456fb5c5765a1aac2e6bb9b83a1c7e9f2069fa"
+   "bytes": 3937,
+   "sha256": "09010254e4c16a91aca5f786ebe374998c6a6cb9d7e3b7df253e66f3eaed1072"
   },
   {
    "path": "checks/out/visual_sliding.png",
