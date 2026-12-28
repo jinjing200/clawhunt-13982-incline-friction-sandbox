@@ -1,0 +1,206 @@
+{
+ "algorithm": "sha256",
+ "count": 40,
+ "files": [
+  {
+   "path": ".gitignore",
+   "bytes": 136,
+   "sha256": "7b5161d31bd9d80f74bd80c95b1502a3588d2ec6d8fbc4e236ca33a0fa294f20"
+  },
+  {
+   "path": "README.md",
+   "bytes": 3272,
+   "sha256": "614ac1664b1fe96c95bc845dc9c1afa6d8e8b06d5463fea167e2d2ecaadd9990"
+  },
+  {
+   "path": "SOURCES.md",
+   "bytes": 2058,
+   "sha256": "8bab54b1be2833f8ddbb6170478abc309e8f7745f3dfdb5fce62dc267570fafa"
+  },
+  {
+   "path": "assets/力学模型.md",
+   "bytes": 2631,
+   "sha256": "e4c1404d5f64561f4eea8c4c87bd9c96534fa7fc53e01781a8ce2a1bb34b0fa4"
+  },
+  {
+   "path": "assets/参考草图.svg",
+   "bytes": 6916,
+   "sha256": "9d6beb4525114e60116874e540aef84c5c8ef0308e0c4f4590fd1cd46ef78133"
+  },
+  {
+   "path": "assets/设计规格.md",
+   "bytes": 3875,
+   "sha256": "bd64e1b376c0ae8804e2263dcc307ccd2da80d23b45850d6395a6f8c1c9fe2e6"
+  },
+  {
+   "path": "brief/原始需求.md",
+   "bytes": 3725,
+   "sha256": "d807dceffbe4b69aabcb106919c3c9a3706084a6e4a5aaa9c3056aef71e3b957"
+  },
+  {
+   "path": "checks/cdp.py",
+   "bytes": 16865,
+   "sha256": "b5b431a14a7bfb65ffb376743de4968d0838f82224ae31a48351533e0248b396"
+  },
+  {
+   "path": "checks/fixtures/scenarios.json",
+   "bytes": 1004,
+   "sha256": "d57947e5095f109ceee175f2ba0695641b79bfebe11e3fb75b0a095a34add3d7"
+  },
+  {
+   "path": "checks/negative.py",
+   "bytes": 6056,
+   "sha256": "17d6941755b32af01ffb577851eaa33957fa9e39818011791c63326ee41a3a3d"
+  },
+  {
+   "path": "checks/out/alt_report.json",
+   "bytes": 9861,
+   "sha256": "657715cfd198952bda03023b61be21858be5f14080bdafc7399e0de396fa6f26"
+  },
+  {
+   "path": "checks/out/alt_verify.txt",
+   "bytes": 4159,
+   "sha256": "82b2d7a6136bf56c9ae9779072ab5244c717ac7702b9b16c5fddd91d57fa2258"
+  },
+  {
+   "path": "checks/out/broken_baseline.txt",
+   "bytes": 5024,
+   "sha256": "1ed11f22d28938e5ad5a8b29db91e6df34d2d4f640c0be75c27b1210fc2ef3a2"
+  },
+  {
+   "path": "checks/out/broken_report.json",
+   "bytes": 8527,
+   "sha256": "5046aca97829af698692b0f9a77e588fca88635d2d85be6b8b7a180c19fbd071"
+  },
+  {
+   "path": "checks/out/negative.json",
+   "bytes": 1831,
+   "sha256": "787e6f82f7e959ae073bad86c7bffd178f07b2b7bad39a6c0599f11a04bca852"
+  },
+  {
+   "path": "checks/out/negative.txt",
+   "bytes": 856,
+   "sha256": "ca06b92b6f5aa4dbb6bda8f595786e8678a86828dd844fbdbdf4ffb6263ddac5"
+  },
+  {
+   "path": "checks/out/reference_report.json",
+   "bytes": 9863,
+   "sha256": "13ce651a50d505bad32d096321809045eba67a8cdf23d439faae5a85bcd75d06"
+  },
+  {
+   "path": "checks/out/reference_verify.txt",
+   "bytes": 4159,
+   "sha256": "82b2d7a6136bf56c9ae9779072ab5244c717ac7702b9b16c5fddd91d57fa2258"
+  },
+  {
+   "path": "checks/out/runtime-notes.md",
+   "bytes": 3083,
+   "sha256": "954211ecd4313152a6514e75c5456fb5c5765a1aac2e6bb9b83a1c7e9f2069fa"
+  },
+  {
+   "path": "checks/out/visual_sliding.png",
+   "bytes": 21035,
+   "sha256": "e8cd79502bcc2a9f839a4886efc44269c5373cb920fac79d1abdeb1a418ae816"
+  },
+  {
+   "path": "checks/requirements.txt",
+   "bytes": 337,
+   "sha256": "ec35f29a29fe2703a1b073b04d8624e1b1760e35f3d2e273061daaa4023ab664"
+  },
+  {
+   "path": "checks/run_acceptance.sh",
+   "bytes": 2222,
+   "sha256": "4247af70676b16717c0a687f47bee74c4b383512fc6aaed96403d8fb2bf66371"
+  },
+  {
+   "path": "checks/verify.py",
+   "bytes": 41323,
+   "sha256": "6189214ac8a2329d9a13bc695708beb2f048aa759656ada5126fbcdd08aed570"
+  },
+  {
+   "path": "reference/RUNBOOK.md",
+   "bytes": 9681,
+   "sha256": "4ec7c037ea113fe874e6bbfb16f8c396a897739a8a17b31b76a01d8056fd72fd"
+  },
+  {
+   "path": "reference/alt_solution.patch",
+   "bytes": 27573,
+   "sha256": "65722f8d73d293500b973c57b79a4c1fb8996b3c9ae8469c159ac3f281035090"
+  },
+  {
+   "path": "reference/solution.patch",
+   "bytes": 28548,
+   "sha256": "667e89a1f6597a47a75f869cb9cb3ae96cb8122b56841448fe35bea32960bc50"
+  },
+  {
+   "path": "task/environment.md",
+   "bytes": 4686,
+   "sha256": "482de9cd4d761df02b868d70a1d316c5bc2d76d65a782b0a7a550b27446932f3"
+  },
+  {
+   "path": "task/rubric.md",
+   "bytes": 4319,
+   "sha256": "fdfd9a333d5e7c8034133c3cdfa0781e80237e14a03869afa032b042caf36d17"
+  },
+  {
+   "path": "task/task.md",
+   "bytes": 7064,
+   "sha256": "a2bb7c3881f9d87f7d392c09f5e12828a2f9915efd97d39be4d829bdafc91a5d"
+  },
+  {
+   "path": "workspace/app/index.html",
+   "bytes": 4444,
+   "sha256": "6e68e4a5e7d69fdee02ddb5bfd39efcd6bb9ef4508e815251ab1a1760ea0d854"
+  },
+  {
+   "path": "workspace/app/run.sh",
+   "bytes": 989,
+   "sha256": "df65d72204a31715ad83cedd93b19f10e86349623d1bef9f12d622ea8cb501fa"
+  },
+  {
+   "path": "workspace/app/serve.mjs",
+   "bytes": 1384,
+   "sha256": "805303134d893677ab5346e5986c46011c503ce94997b3be97939d23aea899ae"
+  },
+  {
+   "path": "workspace/app/src/chart.js",
+   "bytes": 197,
+   "sha256": "802a62c252b8bf4c74c09ae86b0cc361414cd9f742158b608755452a9f132806"
+  },
+  {
+   "path": "workspace/app/src/config.js",
+   "bytes": 569,
+   "sha256": "05c278277f3697ee3460d3f7e009e59cb615e198fdc4df82f215c85ca7acfe1e"
+  },
+  {
+   "path": "workspace/app/src/csv.js",
+   "bytes": 197,
+   "sha256": "db43f2e161a0f641d953aa42d3ff630fd32dc4926bf244b67b0a75e30a40ac57"
+  },
+  {
+   "path": "workspace/app/src/main.js",
+   "bytes": 1444,
+   "sha256": "a6abcf040a2bd2f811faa7afbbd5ddf74e68165d041063ef3a6dadb26af8604a"
+  },
+  {
+   "path": "workspace/app/src/physics.js",
+   "bytes": 1857,
+   "sha256": "eaf6538f72c0059dcf937dee9f524a304df396fc78fe9b5c6df6d4247b38212e"
+  },
+  {
+   "path": "workspace/app/src/render.js",
+   "bytes": 1649,
+   "sha256": "6b472aabd726610db02cf1593f256859977d96a00c11fc567065f717db156a7f"
+  },
+  {
+   "path": "workspace/app/stop.sh",
+   "bytes": 223,
+   "sha256": "db23b217313d3510d5a1484c7040e1e13ac7c89b6bc27a31c1d1cec5cbc84887"
+  },
+  {
+   "path": "workspace/app/styles.css",
+   "bytes": 1767,
+   "sha256": "e299421a5bdc858b4ab0515ab7bd365fcdc34ba132581263ee34c3f42cdec72b"
+  }
+ ]
+}
