@@ -40,7 +40,23 @@
 
 ## 5. 干净 clone 复跑
 
-(CLONE_SECTION_PENDING)
+## 5. 干净 clone 复跑
+
+```bash
+git clone https://github.com/jinjing200/clawhunt-13982-incline-friction-sandbox.git /tmp/clone13982
+cd /tmp/clone13982 && bash checks/run_acceptance.sh
+```
+
+| 项 | 值 |
+|---|---|
+| commit | `7053f8c4b5da5db29b41fc162a2c350391a9208a8`（main，42 文件：meta.json 清单 40 + meta.json + meta-files.json） |
+| 起止 | 2026-12-28 20:47:04 → 20:49:03 CST，**119 s** |
+| [1/4] 基线 | `SUMMARY 18/47 passed`，rc=1（63 s） |
+| [2/4] 参考解 | `SUMMARY 47/47 passed`，rc=0（8 s） |
+| [3/4] 负例 | `NEGATIVE SUMMARY OK (5/5 负例被判不通过)`，rc=0（40 s） |
+| [4/4] 替代解 | `SUMMARY 47/47 passed`，rc=0（8 s） |
+| Chrome 断线重拉 | 0 次（全部 txt 无 `[cdp]` 行） |
+| 与本地跑的差异 | 只差在耗时（本地 122 s / clone 119 s）；各项通过数、FAIL 清单、负例通过数完全一致 |
 
 ## 6. 备注
 
